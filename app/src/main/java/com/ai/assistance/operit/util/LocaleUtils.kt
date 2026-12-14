@@ -28,6 +28,8 @@ object LocaleUtils {
         const val ROMANIAN = "ro"
     }
 
+    fun getDefaultLanguageCode(): String = LanguageCodes.INDONESIAN
+
     private val legacyLanguageCodeAliases =
             mapOf("pt" to LanguageCodes.PORTUGUESE_BRAZIL, "in" to LanguageCodes.INDONESIAN)
 
@@ -67,11 +69,12 @@ object LocaleUtils {
 
     fun getLocaleForLanguageCode(languageCode: String, context: Context? = null): Locale {
         val resolvedCode =
-                if (languageCode.isBlank() || languageCode == LanguageCodes.AUTO) {
-                    context?.let(::getCurrentSystemLanguageCode)
-                            ?: resolveSupportedLanguageCode(Locale.getDefault().toLanguageTag())
-                } else {
-                    resolveSupportedLanguageCode(languageCode)
+                when {
+                    languageCode.isBlank() -> getDefaultLanguageCode()
+                    languageCode == LanguageCodes.AUTO ->
+                            context?.let(::getCurrentSystemLanguageCode)
+                                    ?: resolveSupportedLanguageCode(Locale.getDefault().toLanguageTag())
+                    else -> resolveSupportedLanguageCode(languageCode)
                 }
 
         return Locale.forLanguageTag(resolvedCode)
